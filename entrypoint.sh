@@ -48,10 +48,12 @@ while true; do
     echo "[toolbox] $(date -u '+%Y-%m-%d %H:%M:%S')Z tunnel target $TARGET:$TARGET_PORT"
 
     {
+        echo "[toolbox]"
         echo "client = yes"
         echo "accept = 127.0.0.1:2223"
         echo "connect = $TARGET:$TARGET_PORT"
         echo "sni = $TARGET"
+        echo "verify = 0"
     } > /etc/stunnel/toolbox.conf
 
     stunnel /etc/stunnel/toolbox.conf &
@@ -61,6 +63,12 @@ while true; do
         nc -z 127.0.0.1 2223 2>/dev/null && break
         sleep 0.3
     done
+
+    if ! kill -0 $STUN_PID 2>/dev/null; then
+        echo "[toolbox] $(date -u '+%Y-%m-%d %H:%M:%S')Z stunnel exited early; retrying"
+        sleep 3
+        continue
+    fi
 
     ssh -N \
         -i /root/.ssh/id_ed25519 \
