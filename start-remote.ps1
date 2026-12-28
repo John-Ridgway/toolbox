@@ -1,4 +1,4 @@
-# start-remote.ps1 - service starter for remote piloting.
+﻿# start-remote.ps1 - service starter for remote piloting.
 #
 # Preferred (container) mode: a docker container named "toolbox" carries the
 # TLS client and the reverse tunnel. This script makes sure it is running and

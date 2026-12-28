@@ -1,4 +1,4 @@
-# install-container.ps1 - one-time container setup.
+﻿# install-container.ps1 - one-time container setup.
 # Pulls the toolbox image and (re)creates the container with the ssh key
 # mounted read-only and the script folder mounted for live updates.
 #
@@ -26,10 +26,14 @@ docker pull ghcr.io/john-ridgway/toolbox:latest
 if ($LASTEXITCODE -ne 0) { Write-Host "pull failed with exit $LASTEXITCODE"; exit 1 }
 
 docker rm -f toolbox 2>$null | Out-Null
-docker run -d --name toolbox --restart unless-stopped ``
-    -v "${key}:/run/toolbox-key:ro" ``
-    -v "${KitDir}:/devtools" ``
-    ghcr.io/john-ridgway/toolbox:latest
+# PS 5.1 note: argument-array splatting avoids fragile backtick continuations.
+$runArgs = @(
+    'run', '-d', '--name', 'toolbox', '--restart', 'unless-stopped',
+    '-v', "${key}:/run/toolbox-key:ro",
+    '-v', "${KitDir}:/devtools",
+    'ghcr.io/john-ridgway/toolbox:latest'
+)
+docker @runArgs
 if ($LASTEXITCODE -eq 0) {
     Write-Host "OK: container 'toolbox' created and started."
     Write-Host "It refreshes the scripts in $KitDir on every start."
