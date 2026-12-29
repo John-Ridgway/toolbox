@@ -39,6 +39,24 @@ Host laptop-tunnel
 '@ | Add-Content $cfg
 }
 
+# --- ensure Docker Desktop is running (primary config = container tunnel) ---
+function Test-DockerReady {
+    if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { return $false }
+    & docker info 2>$null | Out-Null
+    return ($LASTEXITCODE -eq 0)
+}
+if (-not (Test-DockerReady)) {
+    $dd = 'C:\Program Files\Docker\Docker\Docker Desktop.exe'
+    if (-not (Test-Path $dd)) { $dd = 'C:\Program Files\Docker\Docker\frontend\Docker Desktop.exe' }
+    if (Test-Path $dd) {
+        Start-Process $dd
+        foreach ($i in 1..45) {          # engine can take ~90s to come up
+            Start-Sleep -Seconds 2
+            if (Test-DockerReady) { break }
+        }
+    }
+}
+
 # --- detect the toolbox container (docker may still be starting) ---
 $containerMode = $false
 if (Get-Command docker -ErrorAction SilentlyContinue) {
