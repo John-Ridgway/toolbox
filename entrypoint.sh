@@ -17,12 +17,9 @@ if [ -f "$KEY_SRC" ]; then
     chmod 600 /root/.ssh/id_ed25519
 fi
 
-# refresh the local script kit when that folder is mounted
-if [ -d /devtools ]; then
-    for f in /kit/*; do
-        [ -f "$f" ] && cp -f "$f" /devtools/ 2>/dev/null
-    done
-fi
+# The laptop kit folder is git-owned (C:\source\toolbox): `git pull` is the
+# update path, so the container no longer refreshes it (user directive
+# 2026-12-29). The mount may still exist for ad-hoc access; nothing writes.
 
 SSH_PID=""
 STUN_PID=""

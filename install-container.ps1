@@ -1,9 +1,9 @@
 ﻿# install-container.ps1 - one-time container setup.
 # Pulls the toolbox image and (re)creates the container with the ssh key
-# mounted read-only and the script folder mounted for live updates.
+# mounted read-only and the kit folder mounted (the folder is git-owned).
 #
-# Usage: powershell -ExecutionPolicy Bypass -File install-container.ps1 [-KitDir C:\source\devtools]
-param([string]$KitDir = 'C:\source\devtools')
+# Usage: powershell -ExecutionPolicy Bypass -File install-container.ps1 [-KitDir C:\source\toolbox]
+param([string]$KitDir = 'C:\source\toolbox')
 
 if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
     Write-Host "docker not found on PATH - install/start Docker Desktop first."
@@ -36,7 +36,7 @@ $runArgs = @(
 docker @runArgs
 if ($LASTEXITCODE -eq 0) {
     Write-Host "OK: container 'toolbox' created and started."
-    Write-Host "It refreshes the scripts in $KitDir on every start."
+    Write-Host "The kit folder $KitDir is git-owned: update it with git pull."
     Write-Host "Then run start-remote.bat (or reboot) to start the relay."
 } else {
     Write-Host "docker run failed with exit $LASTEXITCODE"
