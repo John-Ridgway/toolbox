@@ -3,7 +3,8 @@
 # every random 120-178 s so the display never reaches its ~3-minute idle
 # threshold. Idles (no jiggle) while the relay is down. Single instance via
 # mutex; log: %LOCALAPPDATA%\Temp\jiggle.log (rotates past 256 KB).
-# Stop: C:\source\toolbox\stop-jiggle.ps1 (or schtasks /Change /TN JiggleAwake /Disable)
+# Started by start-remote.ps1 (and the SyncHelper logon task that calls it).
+# Stop: C:\source\toolbox\stop-jiggle.ps1
 
 $m = New-Object System.Threading.Mutex($false, 'JiggleAwakeMutex')
 if (-not $m.WaitOne(0)) { exit 0 }
