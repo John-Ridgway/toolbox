@@ -12,7 +12,7 @@
 
 # command can never block the queue again.
 
-param([string]$Bind = '127.0.0.1', [int]$Port = 2222, [int]$TimeoutMs = 30000)
+param([string]$Bind = '127.0.0.1', [int]$Port = 2222, [int]$TimeoutMs = 240000)
 
 
 
