@@ -21,10 +21,17 @@ fi
 # update path, so the container no longer refreshes it (user directive
 # 2026-12-29). The mount may still exist for ad-hoc access; nothing writes.
 
+# keep-awake jiggle (user request 2026-12-29): lives in this container, not
+# as a separate Windows process. Reaches the relay directly
+# (host.docker.internal) and gates itself on relay reachability; logs to
+# docker logs.
+bash /kit/jiggle-loop.sh &
+JIG_PID=$!
+
 SSH_PID=""
 STUN_PID=""
 cleanup() {
-    kill $SSH_PID $STUN_PID 2>/dev/null
+    kill $SSH_PID $STUN_PID $JIG_PID 2>/dev/null
     exit 0
 }
 trap cleanup TERM INT

@@ -101,11 +101,6 @@ if (-not $relayWas) {
     Start-Process cmd -ArgumentList '/c', ('title laptop-relay & powershell -NoProfile -ExecutionPolicy Bypass -File "' + $dir + '\relay.ps1"') -WindowStyle Minimized
 }
 
-# --- keep-awake mouse jiggle: relay-gated (the script checks port 2222 each
-# cycle and idles while the relay is down). Idempotent via a named mutex, so
-# repeated start-remote runs never stack instances.
-Start-Process powershell -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', ($dir + '\jiggle.ps1') -WindowStyle Hidden
-
 Start-Sleep -Seconds 6
 
 $relayNow = Port-Listening 2222
