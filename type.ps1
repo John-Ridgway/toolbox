@@ -23,12 +23,13 @@ function Esc([string]$t) {
 }
 
 $charsPerWord = 6
+$keyOverheadMs = 20     # approx SendWait cost per char; subtracted so the WALL pace stays in the 60-90wpm band
 foreach ($c in $Text.ToCharArray()) {
     [System.Windows.Forms.SendKeys]::SendWait((Esc ([string]$c)))
     $wpm = 60 + (Get-Random -Minimum 0 -Maximum 31)
-    $ms = [int](60000.0 / $wpm * $charsPerWord)
-    $jitter = Get-Random -Minimum -12 -Maximum 13
-    Start-Sleep -Milliseconds ([Math]::Max(50, $ms + $jitter))
+    $ms = [int](60000.0 / ($wpm * $charsPerWord)) - $keyOverheadMs
+    $jitter = Get-Random -Minimum -10 -Maximum 11
+    Start-Sleep -Milliseconds ([Math]::Max(30, $ms + $jitter))
 }
 
 if ($Enter) {
