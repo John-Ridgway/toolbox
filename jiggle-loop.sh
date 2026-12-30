@@ -22,7 +22,12 @@ RELAY_PORT="${TOOLBOX_RELAY_PORT:-2222}"
 log() { echo "[jiggle] $(date -u '+%Y-%m-%d %H:%M:%S')Z $*"; }
 
 while true; do
-    sleep $((120 + RANDOM % 59))
+    # Random 18-28 s, NOT the original 120-178 s: event-log measurement
+    # 2026-12-29 showed this machine (Modern Standby, on battery) re-enters
+    # sleep exactly 30 s after each INJECTED wake (vs ~3 min after genuine
+    # user input), so any interval >= 30 s leaves the screen dark most of
+    # the time. Keep the band under 30 s.
+    sleep $((18 + RANDOM % 11))
     # Gate: relay must be listening; failure = relay down, skip the cycle.
     exec 3<>/dev/tcp/$RELAY_HOST/$RELAY_PORT 2>/dev/null || { log 'relay down; idle'; continue; }
     dx=$((RANDOM % 11 - 5))
