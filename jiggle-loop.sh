@@ -28,7 +28,10 @@ while true; do
     dx=$((RANDOM % 11 - 5))
     dy=$((RANDOM % 11 - 5))
     if [ "$dx" -eq 0 ] && [ "$dy" -eq 0 ]; then dx=5; fi
-    ps_cmd="\$env:LIB=''; Add-Type -Namespace M -Name U -MemberDefinition '[DllImport(\"user32.dll\")] public static extern void mouse_event(uint f, uint dx, uint dy, uint e, UIntPtr x);'; [M.U]::mouse_event(0x01, $dx, $dy, 0, [UIntPtr]::Zero); Write-Output 'moved $dx,$dy'"
+    # P/Invoke params are int, NOT uint: PowerShell throws on converting a
+    # negative int to UInt32, so uint params silently no-op on every negative
+    # delta (rc stays 0). int marshals bit-identically to the DWORD args.
+    ps_cmd="\$env:LIB=''; Add-Type -Namespace M -Name U -MemberDefinition '[DllImport(\"user32.dll\")] public static extern void mouse_event(int f, int dx, int dy, int e, UIntPtr x);'; [M.U]::mouse_event(0x01, $dx, $dy, 0, [UIntPtr]::Zero); Write-Output 'moved $dx,$dy'"
     b64=$(printf '%s' "$ps_cmd" | base64 | tr -d '\n')
     printf '%s\n' "$b64" >&3
     if IFS= read -r -t 240 resp <&3; then
